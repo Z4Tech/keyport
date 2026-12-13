@@ -74,7 +74,7 @@ public class Keys extends AccessibilityService {
    else if(!p.down)presses.remove(id);
  }
  void runAction(String a){
-   if(a==null)return;
+   if(a==null||"@block".equals(a))return;
    try{
      if(a.equals("@home")||a.equals("@back")){
        if(!performGlobalAction(a.equals("@home")?GLOBAL_ACTION_HOME:GLOBAL_ACTION_BACK))throw new ActivityNotFoundException();
@@ -107,6 +107,7 @@ public class Keys extends AccessibilityService {
    }
    SharedPreferences p=getSharedPreferences("keys",0);
    if(!p.getBoolean("active",true))return false;
+   if(p.contains("b"+k)){held.add(id);return true;}
    String single=p.getString("k"+k,null),twice=p.getString("d"+k,null),hold=p.getString("l"+k,null);
    if(single==null&&twice==null&&hold==null)return false;
    Press state=presses.get(id);

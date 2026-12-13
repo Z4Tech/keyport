@@ -1,8 +1,14 @@
-# KeyPort 3.0
+# KeyPort 3.1
  
 [Download the signed APK](https://raw.githubusercontent.com/Z4Tech/keyport/main/KeyPort.apk)
 
 Personal Android TV shortcut mapper for Android 6 and newer. Requires a TV that allows third-party accessibility services. No network permission, screen content retrieval, or key history. A system accessibility service receives key events across apps. Rules, options and an optional local backup are stored on this TV.
+
+## Block a remote button
+
+Select **Add a shortcut**, press the button, then choose **Block button**. For an existing shortcut, select its row and choose **Block button**. All devices sending the same code are affected. Select the blocked row and choose **Unblock button** to restore saved gestures. **Pause all shortcuts** temporarily suspends all blocks. Backups include blocks.
+
+For a single gesture, select **Single press**, **Double press** or **Hold**, then **Block this gesture**. This replaces that gesture’s assignment. Assign any other gestures you want to use because unassigned gestures on a mapped button are consumed. KeyPort can only block events Android delivers to it. System-reserved buttons and independent firmware actions may still work.
 
 ## Setup and test
 Install KeyPort.apk from a trusted file manager on the TV, or use adb install -r KeyPort.apk on an already connected computer. Open KeyPort and enable it in Accessibility settings. If the TV blocks sideloaded accessibility services, check the app info menu for an Allow restricted settings option. Return to KeyPort and check for CONNECTED.
@@ -21,10 +27,10 @@ Use Java 21, zip, Android SDK Build Tools 34.0.0, Android platform 34 and Eclips
     export KS_PASS
     bash build.sh
 
-Enter a new password of at least 6 characters at the read prompt. Keep signing.p12 and the password private for your own updates. Output is ../KeyPort-v3.apk. The distributed APK uses a different private signing key. Uninstall the original before installing a self-built copy, which clears shortcuts.
+Enter a new password of at least 6 characters at the read prompt. Keep signing.p12 and the password private for your own updates. Output is ../KeyPort-v3.1.apk. The distributed APK uses a different private signing key. Uninstall the original before installing a self-built copy, which clears shortcuts.
 
 ## Branded buttons
-Install over v1 or v2 without uninstalling. Re-enable KeyPort under Settings → System → Accessibility if needed. Test Add a shortcut first. Unknown Android keys with distinct positive scan codes can now be recognized if delivered. If the branded button still opens its app, use Add an app redirect. Choose the app that opens, then the preferred destination, then Save redirect. Test from Home. Select the saved rule to remove it. Pause all shortcuts to temporarily restore normal access.
+Install over v1, v2 or v3.0 without uninstalling. Re-enable KeyPort under Settings → System → Accessibility if needed. Test Add a shortcut first. Unknown Android keys with distinct positive scan codes can now be recognized if delivered. If the branded button still opens its app, use Add an app redirect. Choose the app that opens, then the preferred destination, then Save redirect. Test from Home. Select the saved rule to remove it. Pause all shortcuts to temporarily restore normal access.
 
 Redirects are optional and rely on window state events from the selected packages. They cannot distinguish button presses from other ways of opening those apps. The original app may appear briefly, remain in recents or reopen on Back. There is a 3.5 second cooldown after a redirect and a short suppression period after Back. App redirects cannot be chained. Apps without a launcher entry, system overlays and apps that do not send a matching event may not work. No ADB connection is required.
 

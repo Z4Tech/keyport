@@ -17,7 +17,13 @@ class Check {
   p=new Press(null,"B",null);p.push(0);p.release(20,false);eq(p.tick(400),null);
   Map<String,String> m=new HashMap<>();m.put("k-22","tv.example");m.put("d12","@home");m.put("l12","@tv:com.android.tv/.Input/HW1");m.put("r:one.app","two.app");
   eq(Backup.decode(Backup.encode(m)),m);
-  for(String bad:new String[]{"","format=KeyPort3\nk1=@other","format=KeyPort3\nr:x=y\nr:y=x","format=KeyPort3\nk1=bad/value"}){
+  m.put("b-22","@block");m.put("b12","@block");m.put("d42","@block");
+  Map<String,String> restored=Backup.decode(Backup.encode(m));eq(restored,m);
+  restored.remove("b-22");eq(restored.get("k-22"),"tv.example");
+  p=new Press("@block","A","B");p.push(0);p.release(40,false);eq(p.tick(360),"@block");
+  p.push(500);p.release(550,false);p.push(600);eq(p.release(650,false),"A");
+  p.push(900);eq(p.tick(1500),"B");eq(p.release(1600,false),null);
+  for(String bad:new String[]{"format=KeyPort3\nb12=@home","format=KeyPort3\nb-1=@block","","format=KeyPort3\nk1=@other","format=KeyPort3\nr:x=y\nr:y=x","format=KeyPort3\nk1=bad/value"}){
    try{Backup.decode(bad);throw new AssertionError();}catch(java.io.IOException expected){count++;}
   }
   System.out.println(count+" checks passed");

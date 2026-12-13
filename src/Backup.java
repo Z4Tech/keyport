@@ -18,8 +18,9 @@ final class Backup {
      if(k.startsWith("r:")){
        if(!pkg(k.substring(2))||!pkg(v)||p.containsKey("r:"+v))throw new IOException();
      }else{
-       if(!k.matches("[kdl]-?[1-9][0-9]{0,9}")||Integer.parseInt(k.substring(1))==-1)throw new IOException();
-       if(!pkg(v)&&!v.matches("@(home|back|settings|tv:.+)"))throw new IOException();
+       if(!k.matches("[kdlb]-?[1-9][0-9]{0,9}")||Integer.parseInt(k.substring(1))==-1)throw new IOException();
+       if(k.startsWith("b")&&!"@block".equals(v))throw new IOException();
+       if(!pkg(v)&&!v.matches("@(block|home|back|settings|tv:.+)"))throw new IOException();
      }
      map.put(k,v);
    }

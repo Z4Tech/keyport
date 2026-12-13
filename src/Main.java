@@ -43,7 +43,7 @@ public class Main extends Activity {
  Runnable back;
  void page(String title,String note){
    back=null;stopListening();names.clear();actions.clear();
-   status.setText("KEYPORT  3     /     "+(Keys.live==null?"SERVICE OFF":prefs.getBoolean("active",true)?"CONNECTED":"SHORTCUTS PAUSED"));
+   status.setText("KEYPORT  3.1     /     "+(Keys.live==null?"SERVICE OFF":prefs.getBoolean("active",true)?"CONNECTED":"SHORTCUTS PAUSED"));
    heading.setText(title);detail.setText(note);
  }
  void showRows(){
@@ -79,7 +79,7 @@ public class Main extends Activity {
    boolean active=prefs.getBoolean("active",true);
    page("Remote shortcuts",note!=null?note:Keys.live==null?
      "Open TV Settings → System → Accessibility → KeyPort. Enable key filtering and optional app redirects. No network access.":
-     "Select a saved button to add a double press or hold. Use app redirects only if the TV skips button detection.");
+     "Select a saved button or add a shortcut to block a button or change its gestures. Pausing shortcuts also pauses blocks.");
    if(Keys.live!=null)row("+    Add a shortcut",this::listen);
    if(Keys.live!=null)row("+    Add an app redirect",()->redirect(null));
    for(String s:new TreeSet<>(prefs.getAll().keySet()))if(s.startsWith("r:")){
@@ -87,10 +87,11 @@ public class Main extends Activity {
      row("App   /   "+name(src)+"    →    "+name(prefs.getString(s,"")),()->redirect(src));
    }
    Set<Integer> codes=new TreeSet<>();
-   for(String s:prefs.getAll().keySet())if(s.matches("[kdl]-?[0-9]+"))codes.add(Integer.parseInt(s.substring(1)));
+   for(String s:prefs.getAll().keySet())if(s.matches("[kdlb]-?[0-9]+"))codes.add(Integer.parseInt(s.substring(1)));
    for(int key:codes){
      StringBuilder label=new StringBuilder(Keys.label(key));
-     for(String type:new String[]{"k","d","l"})if(prefs.contains(type+key))
+     if(prefs.contains("b"+key))label.append("    /    BLOCKED");
+     else for(String type:new String[]{"k","d","l"})if(prefs.contains(type+key))
        label.append(type.equals("k")?"    /    ":"d".equals(type)?"    /    2×  ":"    /    Hold  ").append(display(prefs.getString(type+key,"")));
      row(label.toString(),()->choose(key));
    }
@@ -114,16 +115,26 @@ public class Main extends Activity {
  }
  void choose(int key){
    selected=-2;
-   page(Keys.label(key),"Choose a gesture. Once mapped, the button consumes unassigned presses. Back returns to your shortcuts.");
+   String block="b"+key;
+   if(prefs.contains(block)){
+     page(Keys.label(key),"Blocked on all devices sending this key code. Unblock to restore your saved gestures or the original button action.");
+     row("Unblock button",()->{prefs.edit().remove(block).apply();sync();home("Unblocked   /   "+Keys.label(key));});
+     row("Done",this::refresh);showRows();return;
+   }
+   page(Keys.label(key),"Block this button on all remotes or choose a gesture. Blocking preserves your saved gestures.");
    for(String type:new String[]{"k","d","l"}){
      String code=type+key;
      String gesture=type.equals("k")?"Single press":type.equals("d")?"Double press   ·   320 ms":"Hold   ·   600 ms";
      String value=prefs.getString(code,null);
      row(gesture+"     /     "+(value==null?"Set action":display(value)),()->edit(key,code,gesture));
    }
+   row("Block button",()->{
+     prefs.edit().putString(block,"@block").apply();sync();home("Blocked   /   "+Keys.label(key)+"     •     Select the saved row to unblock.");
+   });
    row("Done",this::refresh);showRows();
  }
  String display(String a){
+   if(a.equals("@block"))return "Blocked";
    if(a.equals("@home"))return "Home";
    if(a.equals("@back"))return "Back";
    if(a.equals("@settings"))return "TV settings";
@@ -152,6 +163,7 @@ public class Main extends Activity {
    row("Open an app",()->{
      page("Choose an app",gesture+"   /   "+Keys.label(key));back=()->edit(key,code,gesture);picker(save,false,null);
    });
+   row("Block this gesture",()->save.accept("@block"));
    row("HDMI and TV inputs",()->{
      Map<String,String> choices=inputs();
      page("TV inputs",choices.isEmpty()?"This TV did not expose any external inputs to KeyPort.":"Choose a port. TCL may restrict direct switching on some inputs.");
@@ -215,16 +227,17 @@ public class Main extends Activity {
  void preview(String data){
    try{
      Map<String,String> map=Backup.decode(data);
-     int redirects=0;
+     int redirects=0,blocks=0;
      Set<String> blocked=new HashSet<>(Arrays.asList("android","com.android.settings","com.android.tv.settings","com.android.systemui"));
      for(Intent i:new Intent[]{new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),new Intent(Settings.ACTION_SETTINGS)})
        for(ResolveInfo r:getPackageManager().queryIntentActivities(i,0))blocked.add(r.activityInfo.packageName);
      for(String k:map.keySet()){
+       if(k.startsWith("b"))blocks++;
        if(k.startsWith("r:")){redirects++;if(blocked.contains(k.substring(2)))throw new Exception();}
        else if(Keys.reserved(Integer.parseInt(k.substring(1))))throw new Exception();
      }
      selected=-2;
-     page("Restore mappings?",(map.size()-redirects)+" gestures and "+redirects+" app redirects will replace your current rules. Only restore your own backups.");
+     page("Restore mappings?",(map.size()-redirects-blocks)+" gestures, "+blocks+" blocked buttons and "+redirects+" app redirects will replace your current rules. Only restore your own backups.");
      row("Cancel",this::backups);
      row("Replace current rules",()->{
        boolean active=prefs.getBoolean("active",true);
