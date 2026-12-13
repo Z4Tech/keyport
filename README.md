@@ -1,27 +1,101 @@
-# KeyPort 3.2
- 
-[Download the signed APK](https://raw.githubusercontent.com/Z4Tech/keyport/main/KeyPort.apk)
+<img src="res/drawable-nodpi/icon.png" alt="" width="72" align="right">
 
-Personal Android TV shortcut mapper for Android 6 and newer. Requires a TV that allows third-party accessibility services. No network permission, screen content retrieval, or key history. A system accessibility service receives key events across apps. Rules, options and an optional local backup are stored on this TV.
+# KeyPort
 
-## Accessibility status
+Give unused buttons on your Android TV remote a new job. Open a favorite app with one press, switch to HDMI with a double press, or block a button you keep hitting by accident.
 
-KeyPort checks its Android Accessibility setting and service connection whenever you open the app or return to it. If off, select **Open accessibility settings** and enable KeyPort under System → Accessibility. If enabled but still disconnected after three seconds, toggle the service off and back on. **Check again** retries the check. **Shortcuts paused** means the service is connected but mappings are paused. No extra permissions are needed.
+**[Download KeyPort 3.2 for Android TV](https://raw.githubusercontent.com/Z4Tech/keyport/main/KeyPort.apk)** · [Setup](#install-keyport) · [Troubleshooting](#troubleshooting) · [Report a problem](https://github.com/Z4Tech/keyport/issues/new)
 
-## Block a remote button
+Free and [open source](LICENSE). No ads, internet access, or root required.
 
-Select **Add a shortcut**, press the button, then choose **Block button**. For an existing shortcut, select its row and choose **Block button**. All devices sending the same code are affected. Select the blocked row and choose **Unblock button** to restore saved gestures. **Pause all shortcuts** temporarily suspends all blocks. Backups include blocks.
+## Install KeyPort
 
-For a single gesture, select **Single press**, **Double press** or **Hold**, then **Block this gesture**. This replaces that gesture’s assignment. Assign any other gestures you want to use because unassigned gestures on a mapped button are consumed. KeyPort can only block events Android delivers to it. System-reserved buttons and independent firmware actions may still work.
+You’ll need an Android TV or Google TV device running Android 6 or later that allows third-party accessibility services. Button support varies by TV and remote.
 
-## Setup and test
-Install KeyPort.apk from a trusted file manager on the TV, or use adb install -r KeyPort.apk on an already connected computer. Open KeyPort and enable it in Accessibility settings. If the TV blocks sideloaded accessibility services, check the app info menu for an Allow restricted settings option. Return to KeyPort and check for CONNECTED.
-Select Add a shortcut. Press a spare button within 15 seconds. A recognized key shows its name and numeric code. Choose Single press, then Open an app and pick an app, return to the TV home screen, and press the button. Select the saved row to edit or remove it. Pause all shortcuts temporarily restores default behavior. Disable KeyPort in Accessibility to stop filtering altogether.
+1. **Download** the APK above on your TV, or copy it from a computer to a USB drive.
+2. **Install** `KeyPort.apk` using a file manager on the TV. If prompted, allow that file manager to install unknown apps. You can turn this permission off after installation.
+3. **Enable KeyPort** under **Settings → System → Accessibility → KeyPort**. On some TVs, **Accessibility** is directly under **Settings**.
+4. Return to KeyPort and look for **CONNECTED** at the top of the screen.
 
-## Limits
-All input devices sharing a key code use the same shortcut. Navigation, volume and power keys are reserved. A manufacturer may intercept branded buttons, send a shared code, or launch an app independently. If the original app opens, try an app redirect. Only one accessibility service can filter keys at a time. Disable competing key mappers before testing. Launchable phone apps may require touch input. No root, ADB service or firmware modifications are used by KeyPort.
+**Updating?** Install the new APK over your existing copy to keep your shortcuts. Uninstalling clears your settings and local backup.
 
-## Build on Linux
+## Set up your first shortcut
+
+1. Select **Add a shortcut** and press the button you want to change within 15 seconds.
+2. When KeyPort shows the button name or code, choose **Single press → Open an app** and pick an app.
+3. Select **Done**, return to the TV home screen, and press the button to test it.
+
+You can assign three actions to the same button. For example, you could set up the **123** button like this if your TV recognizes it.
+
+| Gesture | Example action | How to trigger it |
+| --- | --- | --- |
+| Single press | Open YouTube | Tap once |
+| Double press | Switch to HDMI 1 | Press again within 320 ms of releasing the button |
+| Hold | Open TV settings | Hold for 600 ms |
+
+A single press fires immediately when it’s the only gesture assigned. Adding a double press introduces a short wait. Once you assign any gesture, **unassigned gestures on that button do nothing**.
+
+## Change, block, or remove a shortcut
+
+Select a saved button on the main screen, then choose what you want to do.
+
+| Goal | What to select |
+| --- | --- |
+| Change an action | Choose the gesture, then pick a new action. |
+| Disable the whole button | **Block button**. KeyPort keeps your saved gestures. |
+| Restore a blocked button | **Unblock button**. |
+| Disable just one gesture | Choose the gesture → **Block this gesture**. This replaces its previous action. |
+| Delete a shortcut | Choose each assigned gesture → **Clear this gesture**. The row disappears when the last assignment is cleared. |
+
+To block a new button, select **Add a shortcut**, press it, then choose **Block button**. Rules apply to every remote or keyboard that sends the same button code.
+
+To temporarily restore normal behavior, select **Pause all shortcuts** on the main screen. This also pauses blocks and app redirects. Select **Resume all shortcuts** to turn them back on.
+
+## If a branded button opens the original app
+
+Try **Add a shortcut** first. If your TV opens the original app before KeyPort can detect the button, try **Add an app redirect**. Choose the app that opens, choose its replacement, then select **Save redirect**.
+
+> **Redirects also apply when you open the original app from the home screen.** The original app may appear briefly. To undo a redirect, select its saved row → **Remove redirect**.
+
+Redirects cannot distinguish single presses, double presses, or holds.
+
+## Troubleshooting
+
+KeyPort checks Accessibility each time you open the app or return to it.
+
+| What you see | What to try |
+| --- | --- |
+| **ACCESSIBILITY OFF** or **CHECK ACCESSIBILITY** | Select **Open accessibility settings**. If the shortcut fails, use the Settings button on your remote and follow step 3 above. Return to KeyPort and select **Check again** if needed. |
+| **CONNECTING** | Wait up to three seconds for Android to connect the service. |
+| **SERVICE DISCONNECTED** | Switch KeyPort off and back on in Accessibility, then return to the app. |
+| **SHORTCUTS PAUSED** | Select **Resume all shortcuts**. |
+| **CONNECTED**, but a button isn’t detected | Disable other button remappers and try a spare button. KeyPort reserves navigation, power, and volume controls. Some TVs handle branded buttons themselves. |
+| Holding a button acts like a tap | Some remotes send only a short press. Try **Double press** instead. |
+| An HDMI port is missing or won’t switch | Check **HDMI and TV inputs**. Your TV decides which inputs apps can see and switch to. |
+
+For an optional reminder after a reboot or update, open **Service recovery → Turn on startup alert**. If Android disables KeyPort, you’ll need to re-enable it in Accessibility.
+
+## Back up your settings
+
+Open **Backup and restore**. Choose **Save a local backup** to keep one copy on the TV, or **Export to file** to keep a separate copy before uninstalling. File export requires a compatible file picker.
+
+**Restore local backup** and **Restore from file** replace your current shortcuts, blocks, and redirects after confirmation. Only restore files you trust.
+
+## Privacy
+
+KeyPort uses Android Accessibility to detect remote presses across apps. If you set up an app redirect, it also checks when the selected app’s window changes. KeyPort does not read screen contents, store a key history, or request internet access. Settings stay on your TV unless you export them.
+
+## Feedback
+
+[Open an issue](https://github.com/Z4Tech/keyport/issues/new) with your TV model, Android version, remote button, and what happened. Include the button code if KeyPort showed one.
+
+<details>
+<summary>Advanced setup and building from source</summary>
+
+With ADB already connected, you can install or update from a computer with `adb install -r KeyPort.apk`.
+
+### Build on Linux
+
 Use Java 21, zip, Android SDK Build Tools 34.0.0, Android platform 34 and Eclipse ECJ 3.37.0. From the KeyPort folder run
 
     export BT="$ANDROID_HOME/build-tools/34.0.0"
@@ -33,16 +107,6 @@ Use Java 21, zip, Android SDK Build Tools 34.0.0, Android platform 34 and Eclips
 
 Enter a new password of at least 6 characters at the read prompt. Keep signing.p12 and the password private for your own updates. Output is ../KeyPort-v3.2.apk. The distributed APK uses a different private signing key. Uninstall the original before installing a self-built copy, which clears shortcuts.
 
-## Branded buttons
-Install over v1, v2, v3.0 or v3.1 without uninstalling. Re-enable KeyPort under Settings → System → Accessibility if needed. Test Add a shortcut first. Unknown Android keys with distinct positive scan codes can now be recognized if delivered. If the branded button still opens its app, use Add an app redirect. Choose the app that opens, then the preferred destination, then Save redirect. Test from Home. Select the saved rule to remove it. Pause all shortcuts to temporarily restore normal access.
+Run `bash test.sh` with ECJ configured as above to test gestures, accessibility status, and backups.
 
-Redirects are optional and rely on window state events from the selected packages. They cannot distinguish button presses from other ways of opening those apps. The original app may appear briefly, remain in recents or reopen on Back. There is a 3.5 second cooldown after a redirect and a short suppression period after Back. App redirects cannot be chained. Apps without a launcher entry, system overlays and apps that do not send a matching event may not work. No ADB connection is required.
-
-## Version 3
-Select a saved button or Add a shortcut. Choose Single press, Double press or Hold, then an app, Home, Back, TV settings or an external input. Use Clear this gesture to remove one action. If any gesture is assigned, the whole key is consumed. With only a single action it fires immediately. Double press waits up to 320 ms after release. Hold fires after 600 ms and requires the remote to report a sustained press. Some remotes send a quick pulse even when held. HDMI availability and switching depend on the TCL firmware. App redirects cannot detect gestures.
-
-Backup and restore supports one local snapshot and separate text files via the Android document picker where available. Restore replaces rules after confirmation and preserves pause and startup preferences. Local backups are lost on uninstall or app data reset. Export a file to keep an independent copy. Use backups only from trusted sources.
-
-Android manages reconnection. Rules automatically reload on service connection. Service recovery offers an optional startup alert after a full boot or update if Accessibility is disabled. This is a brief message, not continuous monitoring. The TV may suppress it. To re-enable, open TV Settings → System → Accessibility → KeyPort. If enabled but disconnected, toggle it off and back on.
-
-Run bash test.sh with ECJ configured as above to exercise the gesture state machine and backup format on the host JVM.
+</details>
