@@ -41,9 +41,9 @@ public class Keys extends AccessibilityService {
    }catch(RuntimeException ex){Toast.makeText(this,"KeyPort: destination unavailable",Toast.LENGTH_SHORT).show();}
  }
  public void onInterrupt(){reset();}
- protected void onServiceConnected(){live=this; configure(); if(screen!=null)screen.refresh();}
+ protected void onServiceConnected(){live=this; configure(); if(screen!=null)screen.serviceChanged(false);}
  public boolean onUnbind(Intent i){
-   if(live==this){live=null; if(screen!=null)screen.refresh();}
+   if(live==this){live=null; if(screen!=null)screen.serviceChanged(false);}
    reset(); return super.onUnbind(i);
  }
  static boolean reserved(int k){

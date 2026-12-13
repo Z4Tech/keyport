@@ -26,6 +26,14 @@ class Check {
   for(String bad:new String[]{"format=KeyPort3\nb12=@home","format=KeyPort3\nb-1=@block","","format=KeyPort3\nk1=@other","format=KeyPort3\nr:x=y\nr:y=x","format=KeyPort3\nk1=bad/value"}){
    try{Backup.decode(bad);throw new AssertionError();}catch(java.io.IOException expected){count++;}
   }
+  eq(Access.check(false,false,true,false),Access.OFF);
+  eq(Access.check(false,true,true,false),Access.OFF);
+  eq(Access.check(true,false,true,false),Access.WAIT);
+  eq(Access.check(true,false,true,true),Access.LOST);
+  eq(Access.check(true,true,true,true),Access.READY);
+  eq(Access.check(true,true,false,false),Access.PAUSED);
+  eq(Access.check(null,false,true,true),Access.UNKNOWN);
+  eq(Access.check(null,true,true,false),Access.READY);
   System.out.println(count+" checks passed");
  }
 }

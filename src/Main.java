@@ -35,15 +35,42 @@ public class Main extends Activity {
    list.setSelector(new ColorDrawable(0));list.setOnItemClickListener((p,v,i,id)->actions.get(i).run());
    root.addView(list,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
  }
- protected void onResume(){super.onResume();Keys.screen=this;if(incoming!=null){String data=incoming;incoming=null;preview(data);}else refresh();}
- protected void onPause(){Keys.screen=null;stopListening();super.onPause();}
+ protected void onResume(){super.onResume();Keys.screen=this;checkService(false);if(incoming!=null){String data=incoming;incoming=null;preview(data);}else refresh();}
+ protected void onPause(){Keys.screen=null;timer.removeCallbacks(recheck);stopListening();super.onPause();}
+ Access access=Access.UNKNOWN;
+ final Runnable recheck=()->serviceChanged(true);
+ void checkService(boolean expired){
+   timer.removeCallbacks(recheck);
+   Boolean enabled=Boot.enabled(this);
+   boolean connected=false;
+   try{connected=Keys.live!=null&&Keys.live.getServiceInfo()!=null;}
+   catch(RuntimeException disconnected){connected=false;}
+   access=Access.check(enabled,connected,prefs.getBoolean("active",true),expired);
+   if(access==Access.WAIT)timer.postDelayed(recheck,3000);
+ }
+ void serviceChanged(boolean expired){
+   if(Keys.screen!=this)return;
+   Access before=access;
+   checkService(expired);
+   if(before!=access){
+     if(listening||selected==-1)refresh();else showStatus();
+   }
+ }
+ public void onWindowFocusChanged(boolean focused){
+   super.onWindowFocusChanged(focused);
+   if(focused&&Keys.screen==this)serviceChanged(false);
+ }
+ void showStatus(){
+   status.setTextColor(access.connected()?0xff67efd0:0xffffc36a);
+   status.setText("KEYPORT  3.2     /     "+access.label);
+ }
  void stopListening(){listening=false;timer.removeCallbacks(timeout);}
  void refresh(){home(null);}
  void row(String name,Runnable r){names.add(name);actions.add(r);}
  Runnable back;
  void page(String title,String note){
    back=null;stopListening();names.clear();actions.clear();
-   status.setText("KEYPORT  3.1     /     "+(Keys.live==null?"SERVICE OFF":prefs.getBoolean("active",true)?"CONNECTED":"SHORTCUTS PAUSED"));
+   showStatus();
    heading.setText(title);detail.setText(note);
  }
  void showRows(){
@@ -72,16 +99,32 @@ public class Main extends Activity {
  void settings(){
    Intent a=new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
    try{startActivity(a.resolveActivity(getPackageManager())==null?new Intent(Settings.ACTION_SETTINGS):a);}
-   catch(ActivityNotFoundException e){startActivity(new Intent(Settings.ACTION_SETTINGS));}
+   catch(RuntimeException e){
+     try{startActivity(new Intent(Settings.ACTION_SETTINGS));}
+     catch(RuntimeException unavailable){Toast.makeText(this,"Use the Settings button → System → Accessibility",Toast.LENGTH_LONG).show();}
+   }
  }
  void home(String note){
    selected=-1;
    boolean active=prefs.getBoolean("active",true);
-   page("Remote shortcuts",note!=null?note:Keys.live==null?
-     "Open TV Settings → System → Accessibility → KeyPort. Enable key filtering and optional app redirects. No network access.":
-     "Select a saved button or add a shortcut to block a button or change its gestures. Pausing shortcuts also pauses blocks.");
-   if(Keys.live!=null)row("+    Add a shortcut",this::listen);
-   if(Keys.live!=null)row("+    Add an app redirect",()->redirect(null));
+   String hint="Select a saved button or add a shortcut to change its gestures.";
+   switch(access){
+     case OFF: hint="Turn on KeyPort in TV Settings → System → Accessibility. Return here to check again.";break;
+     case WAIT: hint="Accessibility is enabled. Waiting up to 3 seconds for KeyPort to connect…";break;
+     case LOST: hint="KeyPort is enabled but disconnected. In TV Settings → System → Accessibility, switch KeyPort off and back on.";break;
+     case UNKNOWN: hint="Could not verify KeyPort. Check TV Settings → System → Accessibility.";break;
+     case PAUSED: hint="Accessibility is connected. Resume shortcuts to enable your mappings and blocks.";break;
+     default: break;
+   }
+   page("Remote shortcuts",note==null?hint:note);
+   if(!access.connected()){
+     row("Open accessibility settings",this::settings);
+     row("Check again",()->{checkService(false);refresh();});
+   }else{
+     if(!active)row("Resume all shortcuts",()->toggle(true));
+     row("+    Add a shortcut",this::listen);
+     row("+    Add an app redirect",()->redirect(null));
+   }
    for(String s:new TreeSet<>(prefs.getAll().keySet()))if(s.startsWith("r:")){
      String src=s.substring(2);
      row("App   /   "+name(src)+"    →    "+name(prefs.getString(s,"")),()->redirect(src));
@@ -103,11 +146,14 @@ public class Main extends Activity {
      row(check?"Turn off startup alert":"Turn on startup alert",()->{options().edit().putBoolean("check",!check).apply();refresh();});
      row("Open TV settings",this::settings);showRows();
    });
-   row("Accessibility settings",this::settings);
-   if(Keys.live!=null)row(active?"Pause all shortcuts":"Resume all shortcuts",()->{
-     prefs.edit().putBoolean("active",!active).apply();sync();refresh();
-   });
+   if(access.connected()){
+     row("Accessibility settings",this::settings);
+     if(active)row("Pause all shortcuts",()->toggle(false));
+   }
    showRows();
+ }
+ void toggle(boolean active){
+   prefs.edit().putBoolean("active",active).apply();sync();checkService(false);refresh();
  }
  void listen(){
    page("Press a remote button","Try a shortcut such as TCL Channel or 123 within 15 seconds. Navigation, power and volume are reserved. Back cancels.");

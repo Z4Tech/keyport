@@ -14,5 +14,5 @@ java -jar "$ECJ" -1.8 -encoding UTF-8 -proc:none -bootclasspath "$JAR:$BT/core-l
 if [ ! -e signing.p12 ]; then
  keytool -genkeypair -alias keyport -keyalg RSA -keysize 3072 -keystore signing.p12 -validity 10000 -storepass:env KS_PASS -dname "CN=KeyPort"
 fi
-"$BT/apksigner" sign --ks signing.p12 --ks-pass env:KS_PASS --out ../KeyPort-v3.1.apk out/aligned.apk
-"$BT/apksigner" verify --verbose ../KeyPort-v3.1.apk
+"$BT/apksigner" sign --ks signing.p12 --ks-pass env:KS_PASS --out ../KeyPort-v3.2.apk out/aligned.apk
+"$BT/apksigner" verify --verbose ../KeyPort-v3.2.apk
